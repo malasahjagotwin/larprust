@@ -23,3 +23,4 @@
 - pair session 23
 - pair session 24
 - pair session 25
+- pair session 26
