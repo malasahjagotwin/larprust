@@ -1,0 +1,15 @@
+# build artifacts
+**/target/
+bin/
+scanner/dist/
+
+# runtime output / checkpoints
+scanner/*.state
+scanner/cracked.txt
+scanner/test_out.txt
+scanner/build.log
+
+# secrets / operational data (never publish)
+method/MEMORY.md
+method/proxi.txt
+scanner/creds.txt

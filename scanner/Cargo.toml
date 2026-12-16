@@ -1,0 +1,19 @@
+[package]
+name = "scanner"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "scanner"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", default-features = false, features = ["rt", "rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
+russh = { version = "0.54", default-features = false, features = ["ring", "flate2"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
