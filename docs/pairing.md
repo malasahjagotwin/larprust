@@ -5,3 +5,4 @@
 - pair session 5
 - pair session 6
 - pair session 7
+- pair session 8
