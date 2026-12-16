@@ -39,3 +39,4 @@
 - pair session 39
 - pair session 40
 - pair session 41
+- pair session 42
