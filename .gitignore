@@ -13,3 +13,5 @@ scanner/build.log
 method/MEMORY.md
 method/proxi.txt
 scanner/creds.txt
+
+dist/shellbot.b64
