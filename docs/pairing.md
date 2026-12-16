@@ -29,3 +29,4 @@
 - pair session 29
 - pair session 30
 - pair session 31
+- pair session 32
