@@ -1,1 +1,2 @@
 - pair session 1
+- pair session 2
