@@ -436,7 +436,7 @@ document.addEventListener('click', (e) => {
 const escapeHtml = (s: string): string =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-Deno.serve({ port: PORT, hostname: HOST }, async (req) => {
+const handler = async (req: Request): Promise<Response> => {
   const url = new URL(req.url);
   const docs = await loadDocs();
   const path = url.pathname;
@@ -471,6 +471,21 @@ Deno.serve({ port: PORT, hostname: HOST }, async (req) => {
   }
 
   return new Response(notFound(), { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
-});
+};
 
-console.log(`LarpRust notebook → http://${HOST}:${PORT}  (${NOTEBOOK_DIR})`);
+try {
+  Deno.serve({ port: PORT, hostname: HOST }, handler);
+  console.log(`LarpRust notebook → http://${HOST}:${PORT}  (${NOTEBOOK_DIR})`);
+} catch (e) {
+  if (e instanceof Deno.errors.AddrInUse) {
+    console.error(
+      `\nPort ${PORT} sudah dipakai proses lain (mungkin server notebook ini masih jalan di background).\n` +
+        `Cara cepat di PowerShell:\n` +
+        `  Get-NetTCPConnection -LocalPort ${PORT} -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }\n` +
+        `Atau jalankan di port lain:\n` +
+        `  $env:PORT="8787"; deno task start   # ganti 8787 ke port lain\n`,
+    );
+    Deno.exit(1);
+  }
+  throw e;
+}
