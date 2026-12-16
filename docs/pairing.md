@@ -16,3 +16,4 @@
 - pair session 16
 - pair session 17
 - pair session 18
+- pair session 19
