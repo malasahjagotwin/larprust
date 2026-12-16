@@ -3,3 +3,4 @@
 - pair session 3
 - pair session 4
 - pair session 5
+- pair session 6
