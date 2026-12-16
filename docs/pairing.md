@@ -34,3 +34,4 @@
 - pair session 34
 - pair session 35
 - pair session 36
+- pair session 37
