@@ -15,3 +15,4 @@
 - pair session 15
 - pair session 16
 - pair session 17
+- pair session 18
