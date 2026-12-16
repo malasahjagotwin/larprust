@@ -44,3 +44,4 @@
 - pair session 44
 - pair session 45
 - pair session 46
+- pair session 47
