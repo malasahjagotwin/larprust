@@ -9,3 +9,4 @@
 - pair session 9
 - pair session 10
 - pair session 11
+- pair session 12
