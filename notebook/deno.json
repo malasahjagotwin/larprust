@@ -1,9 +1,0 @@
-{
-  "tasks": {
-    "start": "deno run --allow-read --allow-net --allow-env main.ts",
-    "dev": "deno run --watch --allow-read --allow-net --allow-env main.ts"
-  },
-  "compilerOptions": {
-    "strict": true
-  }
-}
