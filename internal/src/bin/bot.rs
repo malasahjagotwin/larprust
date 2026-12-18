@@ -300,16 +300,34 @@ impl Pool {
                 p.used.store(0, Ordering::Relaxed);
             }
         }
-        // Everything is cooling down: pick the one that recovers soonest.
-        let mut best = &self.list[start % n];
-        for p in &self.list {
-            if p.cool_until.load(Ordering::Relaxed) <= now
-                && p.used.load(Ordering::Relaxed) < best.used.load(Ordering::Relaxed)
-            {
-                best = p;
+        // Pick the least-used live proxy (after the reset above they are all
+        // 0, so this is just round-robin). If every proxy is cooling down,
+        // take the one that recovers soonest.
+        let mut best: Option<&Proxy> = None;
+        for i in 0..n {
+            let p = &self.list[(start + i) % n];
+            if p.cool_until.load(Ordering::Relaxed) > now {
+                continue;
+            }
+            match best {
+                None => best = Some(p),
+                Some(b) => {
+                    if p.used.load(Ordering::Relaxed) < b.used.load(Ordering::Relaxed) {
+                        best = Some(p);
+                    }
+                }
             }
         }
-        Some(best)
+        if best.is_some() {
+            return best;
+        }
+        let mut soonest = &self.list[start % n];
+        for p in &self.list {
+            if p.cool_until.load(Ordering::Relaxed) < soonest.cool_until.load(Ordering::Relaxed) {
+                soonest = p;
+            }
+        }
+        Some(soonest)
     }
 
     /// Count one request against the proxy at `idx` and report whether it just
