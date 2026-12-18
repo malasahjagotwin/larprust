@@ -98,3 +98,12 @@ d=$(mktemp -d) && cd "$d" && curl -fsSL https://raw.githubusercontent.com/malasa
 - Repo `malasahjagotwin/larprust` harus PUBLIC supaya raw URL bisa di-download.
 - Isi `shellbot.b64` = tar.gz: `bot` (Rust), `proxi.txt`, `run.sh` (auto `BOT_GEO=ID`, `SLOT_FACTOR=32`, `MAX_CONNS=384`, `H2_STREAMS=16`, `MAX_REQS_PER_PROXY=6`).
 - Cek bot online: `curl -s -H "X-API-Token: <upstream>" http://38.58.180.134:3202/api/bots`.
+
+## Bug proxy pool attack panjang (2026-12-18)
+
+Gejala: attack 1600s, setelah ~1326s tidak efektif (target back up). Penyebab: budget `used` per proxy di bot tidak pernah di-reset; setelah semua proxy capai `MAX_REQS_PER_PROXY=6`, sesi h2 langsung tutup tiap 1 request (throughput drop) → target recover.
+Fix di `internal/src/bin/bot.rs`:
+- `pick_for_request`: reset `used=0` semua proxy live saat semua sudah capai budget (round baru, tidak lagi hammer melewati kuota); fallback tidak pernah pilih proxy yang masih cooldown kalau ada yang live.
+- `h2_session`: cap umur sesi `SESSION_MAX_MS` (default 45000) + `pool.ok/fail` dipanggil sesuai hasil.
+- `fail()`: cooldown pendek (15s) dengan backoff x2 berulang (cap `PROXY_COOLDOWN_MS=120s`), reset saat sukses.
+Deploy: binary diupload sebagai `bot.new`, launcher `upload___RUST_LAUNCHER_9f3a__.txt` menjalankan `[ -f bot.new ] && mv -f bot.new bot` lalu `exec ./bot` (overwrite `bot` saat running = HTTP 500 / text file busy). `dist/shellbot.b64` sudah berisi binary baru — shell bot lama perlu jalankan ulang one-liner untuk update.
